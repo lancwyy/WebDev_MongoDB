@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo ─ Express + MongoDB</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    #title { flex: 1; padding: 8px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #ddd; }
+    li span { flex: 1; }
+    li.done span { text-decoration: line-through; color: #999; }
+  </style>
+</head>
+
+<body>
+  <h1>My Todos</h1>
+
+  <form id="addForm">
+    <input id="title" placeholder="What needs to be done?" autocomplete="off">
+    <button type="submit">Add</button>
+  </form>
+
+  <ul id="list"></ul>
+
+  <script>
+    const list = document.getElementById('list');
+
+    // READ: GET /api/todos, then draw the list
+    async function loadTodos() {
+      const res = await fetch('/api/todos');
+      const todos = await res.json();
+
+      list.innerHTML = '';
+      for (const todo of todos) {
+        const li = document.createElement('li');
+        if (todo.done) li.classList.add('done');
+
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = todo.done;
+        box.addEventListener('change', () => toggleTodo(todo._id, box.checked));
+
+        const span = document.createElement('span');
+        span.textContent = todo.title;          // textContent, not innerHTML (safe)
+
+        const del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.addEventListener('click', () => deleteTodo(todo._id));
+
+        li.append(box, span, del);
+        list.append(li);
+      }
+    }
+
+    // CREATE: POST /api/todos
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
+      e.preventDefault();                       // stop the page from reloading
+      const input = document.getElementById('title');
+      if (!input.value.trim()) return;
+
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: input.value })
+      });
+      input.value = '';
+      loadTodos();
+    });
+
+    // UPDATE: PATCH /api/todos/:id
+    async function toggleTodo(id, done) {
+      await fetch(`/api/todos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ done })
+      });
+      loadTodos();
+    }
+
+    // DELETE: DELETE /api/todos/:id
+    async function deleteTodo(id) {
+      await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+      loadTodos();
+    }
+
+    loadTodos();
+  </script>
+</body>
+
+</html>
