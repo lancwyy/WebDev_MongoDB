@@ -11,7 +11,7 @@
 | 5 | `src/05_delete.js` | Delete：`deleteOne` / `deleteMany` | 5 分 |
 | 6 | `todo-app/` | 綜合練習：前端 + Express + Atlas 的 Todo App | 30–40 分 |
 
-每個檔案都可以直接執行看結果，最下方的 `Practice` 是延伸練習，參考答案放在 `solutions/`。
+每個檔案都可以直接執行看結果，`6` 是綜合練習，參考答案放在 `solutions/`。
 
 ---
 
@@ -90,14 +90,14 @@ npm run app    # Todo App
 
 - `todo-app/public/index.html`：前端已經寫好，不需要修改。
 - `todo-app/server.js`：路由框架已經寫好，**請完成 4 個 TODO**，把假資料換成真正的 MongoDB 操作。
-- 完成後執行 `npm run app`。Codespaces 右下角會跳出「Your application running on port 3000 is available」，按 **Open in Browser**；如果沒有跳出來，就到下方 **PORTS** 分頁，點 3000 那列的地球圖示。
-  （在 Codespaces 裡**不要**直接打 `http://localhost:3000`，要用它產生的 `https://…-3000.app.github.dev` 網址。）
+- 完成後執行 `npm run app`，終端機會印出 `Server running at https://…-3000.app.github.dev`，**點這個網址**開啟（在本機執行則會印出 `http://localhost:3000`）。也可以按 Codespaces 右下角的 **Open in Browser**，或到下方 **PORTS** 分頁點 3000 那列的地球圖示。
+- **不要**用 VS Code 的 Live Preview / Live Server 開 `index.html`：網頁和 API 必須都由 `server.js` 提供，否則新增、刪除都會失敗。
 - 在網頁上新增、勾選、刪除，再到 Atlas → Browse Collections 確認資料真的有變化。
 - 參考答案：`node solutions/todo-server.js`
 
 重點提示：網址上的 `:id` 是**字串**，但 MongoDB 的 `_id` 是 **ObjectId**，要先轉型：`new ObjectId(req.params.id)`。
 
-**加分題**（時間夠再做）：
+**額外練習題**：
 1. 在畫面上顯示「還剩幾項未完成」。
 2. 新增一個「清除已完成」按鈕，後端用 `deleteMany({ done: true })`。
 
@@ -110,7 +110,10 @@ npm run app    # Todo App
 | 連線卡住，最後出現 `Server selection timed out` | Atlas Network Access 沒有加入 `0.0.0.0/0` |
 | 密碼裡有 `@`、`:`、`/`、`#` 時連線失敗 | 這些字元要做 URL encode，例如 `@` → `%40` |
 | `Cannot use import statement outside a module` | `package.json` 少了 `"type": "module"` |
-| `EADDRINUSE: address already in use :::3000` | 上一個 server 還在跑，先在那個終端機按 `Ctrl+C` 停掉 |
+| `Port 3000 is already used by another program` | 3000 port 被別的程式佔用（上一個沒關的 server、Live Preview 等）。先停掉它，或改用 `PORT=3001 npm run app` |
+| 打開網址看到整個專案的資料夾清單 | 開到的不是 `server.js`，而是佔用同一個 port 的其他程式（例如 Live Preview）。到 PORTS 分頁看 3000 那列的 Running Process 是哪個程式 |
+| 網頁上方出現 `Cannot reach the Todo server` | 這個網頁不是由 `server.js` 提供的，請改用 `npm run app` 印出的網址開啟 |
+| 程式顯示成功、網頁重新整理也正確，但 Atlas 網頁上的資料沒變 | Atlas 的 collection 分頁會顯示舊資料：把上方的 collection 分頁關掉，再從左側重新點開該 collection（Compass、VS Code 擴充套件同理，要重新開啟） |
 | 瀏覽器打開 3000 port 顯示 404 / 502 | server 沒有在跑，或跑的是別的檔案；確認終端機有出現 `Server running` |
 
 ## 資料夾結構
